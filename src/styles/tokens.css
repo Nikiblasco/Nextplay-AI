@@ -1,0 +1,100 @@
+/* NextPlay AI design tokens. Every colour, size and motion value lives here. */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: deep "floodlit night" blacks with a cool green undertone */
+  --bg: #05070a;
+  --bg-raised: #090c10;
+  --bg-sunken: #030405;
+  --surface-1: rgba(255, 255, 255, 0.028);
+  --surface-2: rgba(255, 255, 255, 0.045);
+  --surface-3: rgba(255, 255, 255, 0.07);
+  --surface-solid: #0d1116;
+  --surface-solid-2: #121820;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.12);
+  --line-accent: rgba(200, 245, 60, 0.35);
+
+  /* Text */
+  --text: #eef2ef;
+  --text-2: #a4adb3;
+  --text-3: #6c767e;
+  --text-on-accent: #0a0d05;
+
+  /* Brand accents */
+  --volt: #c8f53c;          /* primary: NextPlay volt */
+  --volt-2: #a6e22e;
+  --volt-soft: rgba(200, 245, 60, 0.12);
+  --volt-glow: rgba(200, 245, 60, 0.35);
+  --mint: #5eeab0;          /* positive / improvement */
+  --mint-soft: rgba(94, 234, 176, 0.12);
+  --sky: #5ac8fa;           /* pro reference / teammates */
+  --sky-soft: rgba(90, 200, 250, 0.12);
+  --coral: #ff6a55;         /* weakness / opponent pressure */
+  --coral-soft: rgba(255, 106, 85, 0.12);
+  --amber: #ffb547;         /* preview / caution */
+  --amber-soft: rgba(255, 181, 71, 0.12);
+  --violet: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.12);
+
+  /* Pitch */
+  --pitch-1: #0b1a12;
+  --pitch-2: #0d1f15;
+  --pitch-line: rgba(220, 255, 230, 0.22);
+
+  /* Gradients (used sparingly) */
+  --grad-volt: linear-gradient(135deg, #d9ff4f 0%, #a6e22e 55%, #5eeab0 100%);
+  --grad-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%);
+  --grad-hero: radial-gradient(1200px 600px at 70% -10%, rgba(200, 245, 60, 0.12), transparent 60%),
+    radial-gradient(900px 500px at 0% 0%, rgba(90, 200, 250, 0.08), transparent 60%);
+
+  /* Typography */
+  --font-display: 'Inter Tight Variable', 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.9375rem;
+  --fs-lg: 1.0625rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+  --fs-3xl: clamp(1.875rem, 1.4rem + 1.8vw, 2.625rem);
+  --fs-display: clamp(2.75rem, 1.6rem + 5vw, 5.5rem);
+
+  /* Spacing (4px grid) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px;
+  --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px; --s-20: 80px;
+
+  /* Radii */
+  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-pill: 999px;
+
+  /* Depth */
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 8px 24px -8px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --shadow-3: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 60px -16px rgba(0, 0, 0, 0.75), 0 8px 20px -8px rgba(0, 0, 0, 0.5);
+  --ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--volt);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-1: 120ms; --dur-2: 200ms; --dur-3: 320ms; --dur-4: 520ms; --dur-5: 900ms;
+
+  /* Layout */
+  --sidebar-w: 256px;
+  --rail-w: 76px;
+  --topbar-h: 64px;
+  --tabbar-h: 68px;
+  --content-max: 1320px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms; --dur-2: 0ms; --dur-3: 0ms; --dur-4: 0ms; --dur-5: 0ms;
+  }
+}

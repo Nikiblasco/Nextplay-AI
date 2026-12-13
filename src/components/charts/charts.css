@@ -1,0 +1,26 @@
+.chart { position: relative; width: 100%; }
+.chart svg { width: 100%; height: auto; overflow: visible; }
+.chart-grid line { stroke: var(--line); stroke-dasharray: 2 4; }
+.chart-axis text { fill: var(--text-3); font-family: var(--font-mono); font-size: 10px; }
+.chart-line { fill: none; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.is-visible .chart-line { animation: chart-draw 1400ms var(--ease-out) 150ms forwards; }
+.chart-band { opacity: 0; }
+.is-visible .chart-band { animation: np-fade 900ms var(--ease-out) 700ms forwards; }
+.chart-dot { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform var(--dur-2) var(--ease-spring); }
+.is-visible .chart-dot { animation: chart-pop 420ms var(--ease-spring) forwards; }
+.chart-dot.is-hover { transform: scale(1.5) !important; }
+.chart-hit { fill: transparent; cursor: crosshair; }
+.chart-cursor { stroke: var(--line-strong); stroke-width: 1; }
+.chart-bar { transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); transition: opacity var(--dur-2); }
+.is-visible .chart-bar { animation: np-grow-y 900ms var(--ease-out) forwards; }
+.chart-bar:hover { opacity: 0.8; }
+.chart-radar-shape { transform-box: fill-box; transform-origin: center; transform: scale(0.2); opacity: 0; }
+.is-visible .chart-radar-shape { animation: chart-radar 1000ms var(--ease-out) 150ms forwards; }
+.ring-track { stroke: var(--surface-3); }
+.ring-value { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1200ms var(--ease-out); }
+@keyframes chart-draw { to { stroke-dashoffset: 0; } }
+@keyframes chart-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+@keyframes chart-radar { to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .chart-line { stroke-dashoffset: 0; } .chart-band, .chart-dot { opacity: 1; transform: none; } .chart-bar, .chart-radar-shape { transform: none; opacity: 1; }
+}

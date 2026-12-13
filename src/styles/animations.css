@@ -1,0 +1,42 @@
+/* Motion system. Transform and opacity only, so it stays on the GPU. */
+@keyframes np-rise { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes np-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes np-scale-in { from { opacity: 0; transform: scale(0.96) translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
+@keyframes np-slide-up { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
+@keyframes np-slide-left { from { transform: translate3d(100%, 0, 0); } to { transform: none; } }
+@keyframes np-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes np-pulse { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes np-ping { 0% { transform: scale(1); opacity: 0.7; } 80%, 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes np-spin { to { transform: rotate(360deg); } }
+@keyframes np-draw { from { stroke-dashoffset: var(--len, 1000); } to { stroke-dashoffset: 0; } }
+@keyframes np-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes np-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes np-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -8px, 0); } }
+@keyframes np-drift { 0% { transform: translate3d(-4%, -2%, 0) rotate(0deg); } 50% { transform: translate3d(4%, 3%, 0) rotate(6deg); } 100% { transform: translate3d(-4%, -2%, 0) rotate(0deg); } }
+@keyframes np-scan { 0% { transform: translateY(-100%); } 100% { transform: translateY(100%); } }
+
+/* Staggered entrances: put .stagger on a parent; children rise one after another. */
+.stagger > * { animation: np-rise var(--dur-4) var(--ease-out) both; }
+.stagger > *:nth-child(1) { animation-delay: 30ms; }
+.stagger > *:nth-child(2) { animation-delay: 80ms; }
+.stagger > *:nth-child(3) { animation-delay: 130ms; }
+.stagger > *:nth-child(4) { animation-delay: 180ms; }
+.stagger > *:nth-child(5) { animation-delay: 230ms; }
+.stagger > *:nth-child(6) { animation-delay: 280ms; }
+.stagger > *:nth-child(7) { animation-delay: 330ms; }
+.stagger > *:nth-child(8) { animation-delay: 380ms; }
+.stagger > *:nth-child(n+9) { animation-delay: 420ms; }
+.rise { animation: np-rise var(--dur-4) var(--ease-out) both; }
+.fade-in { animation: np-fade var(--dur-3) var(--ease-out) both; }
+
+/* Page transitions */
+.page-enter { animation: np-rise 480ms var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
