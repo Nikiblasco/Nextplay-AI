@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { HashRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { ToastProvider } from '@/components/ui/Toast';
 import { RouteFallback } from '@/pages/RouteFallback';
@@ -21,7 +21,7 @@ const NotFound = lazy(() => import('@/pages/NotFound'));
 
 export function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <ToastProvider>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
@@ -45,6 +45,6 @@ export function App() {
           </Routes>
         </Suspense>
       </ToastProvider>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
