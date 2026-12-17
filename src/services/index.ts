@@ -12,8 +12,8 @@
  * Today every function returns DEMO data. Nothing is sent anywhere.
  */
 import {
-  DEMO_DRILLS, DEMO_LOSS_LOCATIONS, DEMO_MATCHES, DEMO_METRICS, DEMO_MOMENTS, DEMO_PIPELINE,
-  DEMO_PLAYER, DEMO_PROFILE_RADAR, DEMO_STATS, DEMO_TIMELINE, DEMO_TOUCH_HEAT, DEMO_WEEK,
+  DEMO_DRILLS, DEMO_LOSS_LOCATIONS, DEMO_LOSS_PHASES, DEMO_MATCHES, DEMO_METRICS, DEMO_MOMENTS, DEMO_PIPELINE,
+  DEMO_PLAYER, DEMO_PROFILE_RADAR, DEMO_STATS, DEMO_TIMELINES, DEMO_TOUCH_HEAT, DEMO_WEEK,
 } from '@/data/demo';
 import type { MatchStats } from '@/types/domain';
 
@@ -33,9 +33,11 @@ export const api = {
   listMatches: () => demo(DEMO_MATCHES),
   getMatch: (id: string) => demo(DEMO_MATCHES.find((m) => m.id === id) ?? null),
   getMatchStats: (id: string) => demo(fallbackStats(id)),
-  getTimeline: (_matchId: string) => demo(DEMO_TIMELINE),
-  getMoments: (matchId: string) => demo(DEMO_MOMENTS.map((m) => ({ ...m, matchId }))),
-  getMoment: (momentId: string) => demo(DEMO_MOMENTS.find((m) => m.id === momentId) ?? null),
+  getTimeline: (matchId: string) => demo(DEMO_TIMELINES[matchId] ?? []),
+  getLossPhases: (matchId: string) => demo(DEMO_LOSS_PHASES[matchId] ?? null),
+  getMoments: (matchId: string) => demo(DEMO_MOMENTS.filter((m) => m.matchId === matchId)),
+  // Moment ids are scoped to their match (e.g. km-34 exists in two matches).
+  getMoment: (matchId: string, momentId: string) => demo(DEMO_MOMENTS.find((m) => m.matchId === matchId && m.id === momentId) ?? null),
   getLossLocations: (_matchId: string) => demo(DEMO_LOSS_LOCATIONS),
   getTouchHeat: (_matchId: string) => demo(DEMO_TOUCH_HEAT),
   // PHASE 2: subscribe to processing_jobs row via Supabase realtime

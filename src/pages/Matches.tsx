@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { Link } from 'react-router-dom';
 import { api } from '@/services';
 import { useAsync } from '@/hooks/useAsync';
@@ -18,6 +19,7 @@ const FILTERS: { value: Filter; label: string }[] = [
 ];
 
 export default function Matches() {
+  useDocumentTitle('Matches');
   const { data, loading } = useAsync(api.listMatches);
   const [filter, setFilter] = useState<Filter>('all');
   const [view, setView] = useState<'grid' | 'list'>('grid');

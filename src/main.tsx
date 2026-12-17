@@ -16,7 +16,7 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-// PWA: register the service worker in production builds only (avoids stale caches while developing).
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
-}
+// Service worker intentionally not registered for the GitHub Pages demo.
+// public/sw.js pre-caches root paths ('/', '/index.html'), which don't exist under the
+// /Nextplay-AI/ base path, and offline caching would mostly serve stale builds to reviewers.
+// To re-enable: make sw.js base-aware, then register `${import.meta.env.BASE_URL}sw.js`.

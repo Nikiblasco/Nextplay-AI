@@ -102,6 +102,12 @@ export interface ReplayAnnotation {
   target?: string; // entity id
 }
 
+/** Where the first touch took the ball, relative to the nearest presser. */
+export interface FirstTouch {
+  direction: 'towards' | 'away' | 'back';
+  metres?: number; // distance gained away from the presser, when known
+}
+
 export interface KeyMoment {
   id: string;
   matchId: string;
@@ -112,6 +118,8 @@ export interface KeyMoment {
   pressureLevel: number; // 0..1
   pressers: number;
   timeOnBallSec: number;
+  firstTouch: FirstTouch;
+  zone: string; // pitch zone, e.g. "Central third"
   outcome: 'lost' | 'retained';
   confidence: number; // 0..1 detection confidence
   clip: ReplayClip;
@@ -126,7 +134,18 @@ export interface ProComparison {
   proRole: string;
   similarity: number; // 0..1
   clip: ReplayClip;
+  timeOnBallSec: number;
+  pressers: number;
+  firstTouch: FirstTouch;
+  outcome: string; // e.g. "Retained, line broken"
   takeaways: { title: string; detail: string }[];
+}
+
+export interface LossPhases {
+  /** Losses under pressure per 15-minute window: 0', 15', 30', 45', 60', 75'. */
+  bins: number[];
+  highlight?: number;
+  note: string;
 }
 
 export interface Drill {

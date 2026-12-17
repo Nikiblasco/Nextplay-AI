@@ -7,6 +7,7 @@ import { PRIMARY_NAV, SECONDARY_NAV } from './nav';
 import { CommandPalette } from './CommandPalette';
 import { DEMO_PLAYER } from '@/data/demo';
 import { IS_DEMO } from '@/services';
+import { inPageLink } from '@/lib/scroll';
 import './shell.css';
 
 function useSlidingIndicator(container: React.RefObject<HTMLElement | null>, selector: string, deps: unknown[]) {
@@ -61,7 +62,7 @@ export function AppShell() {
 
   return (
     <div className="shell">
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a className="skip-link" href="#main" onClick={inPageLink('main', { focus: true })}>Skip to content</a>
       <div className="shell-bg" aria-hidden /><div className="grain" aria-hidden />
 
       <aside className="sidebar" aria-label="Main navigation">

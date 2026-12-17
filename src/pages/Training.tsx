@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { api } from '@/services';
 import { useAsync } from '@/hooks/useAsync';
 import { PageHead } from '@/components/shared/PageHead';
@@ -17,6 +18,7 @@ const TODAY = 'Thu';
 const CAT_ICON = { 'Press resistance': 'shield', 'First touch': 'ball', Scanning: 'eye', Passing: 'arrowUpRight', Conditioning: 'zap' } as const;
 
 export default function Training() {
+  useDocumentTitle('Training plan');
   const week = useAsync(api.getTrainingWeek);
   const drills = useAsync(api.listDrills);
   const [day, setDay] = useState<TrainingDay['day']>(TODAY);

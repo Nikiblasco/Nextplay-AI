@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { Link } from 'react-router-dom';
 import { ButtonLink } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
@@ -8,6 +9,7 @@ import { ReplayPitch, useReplayClock } from '@/components/pitch/ReplayPlayer';
 import { LineChart } from '@/components/charts/LineChart';
 import { Pitch, HeatLayer, MarkerLayer } from '@/components/pitch/Pitch';
 import { useInView } from '@/hooks/useInView';
+import { inPageLink } from '@/lib/scroll';
 import { DEMO_LOSS_LOCATIONS, DEMO_METRICS, DEMO_MOMENTS } from '@/data/demo';
 import './landing.css';
 
@@ -15,6 +17,12 @@ function Reveal({ children, delay = 0 }: { children: ReactNode; delay?: number }
   const { ref, inView } = useInView<HTMLDivElement>(0.15);
   return <div ref={ref} className={`reveal ${inView ? 'in' : ''}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
 }
+
+const SECTIONS = [
+  { id: 'loop', label: 'How it works' },
+  { id: 'features', label: 'Features' },
+  { id: 'honest', label: 'What’s real' },
+];
 
 const LOOP = [
   ['Play', 'Film your match with a phone on a tripod.'],
@@ -26,18 +34,41 @@ const LOOP = [
 ];
 
 export default function Landing() {
+  useDocumentTitle();
   const clock = useReplayClock(6);
   const k = DEMO_MOMENTS[0];
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
+
+  // Mobile menu: close on Escape (focus back to the button) and on a tap outside the header.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMenuOpen(false); menuBtn.current?.focus(); } };
+    const onDown = (e: PointerEvent) => { if (!header.current?.contains(e.target as Node)) setMenuOpen(false); };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onDown); };
+  }, [menuOpen]);
+  const closeMenu = () => setMenuOpen(false);
   return (
     <div className="lp">
-      <header className="lp-nav">
+      <header className="lp-nav" ref={header}>
         <div className="lp-wrap">
           <Link to="/" aria-label="NextPlay AI"><Logo /></Link>
-          <nav className="lp-links" aria-label="Site"><a href="#loop">How it works</a><a href="#features">Features</a><a href="#honest">What’s real</a></nav>
+          <nav className="lp-links" aria-label="Site">{SECTIONS.map((x) => <a key={x.id} href={`#${x.id}`} onClick={inPageLink(x.id)}>{x.label}</a>)}</nav>
           <div className="grow" />
           <ButtonLink to="/sign-in" variant="ghost" className="lp-signin">Sign in</ButtonLink>
           <ButtonLink to="/app" variant="primary" iconRight="arrowRight">Open demo</ButtonLink>
+          <button ref={menuBtn} type="button" className="btn btn-ghost btn-icon lp-menu-btn" aria-expanded={menuOpen} aria-controls="lp-mobile-menu"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'} onClick={() => setMenuOpen((o) => !o)}>
+            <Icon name={menuOpen ? 'x' : 'menu'} />
+          </button>
         </div>
+        <nav id="lp-mobile-menu" className="lp-mobile-menu" aria-label="Site" hidden={!menuOpen}>
+          {SECTIONS.map((x) => <a key={x.id} href={`#${x.id}`} onClick={inPageLink(x.id, { then: closeMenu })}>{x.label}</a>)}
+          <Link to="/sign-in" onClick={closeMenu}>Sign in</Link>
+        </nav>
       </header>
 
       <main>

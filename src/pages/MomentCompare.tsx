@@ -13,26 +13,35 @@ import { Ring } from '@/components/charts/MiniCharts';
 import { ReplayControls, ReplayPitch, useReplayClock } from '@/components/pitch/ReplayPlayer';
 import { useToast } from '@/components/ui/Toast';
 import { DEMO_DRILLS } from '@/data/demo';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import type { FirstTouch } from '@/types/domain';
+
+const touchLabel = (t: FirstTouch) =>
+  t.direction === 'towards' ? 'Towards presser' : t.direction === 'back' ? 'Set back first time' : t.metres ? `Away, +${t.metres} m` : 'Away from presser';
+/** Bar length for the first-touch row: towards the press is worst, away from it is best. */
+const touchScore = (t: FirstTouch) => (t.direction === 'towards' ? 0.25 : t.direction === 'back' ? 0.75 : 0.9);
 
 type Mode = 'side' | 'overlay';
 
 export default function MomentCompare() {
   const { matchId = '', momentId = '' } = useParams();
-  const { data: k, loading } = useAsync(() => api.getMoment(momentId), [momentId]);
+  const { data: k, loading } = useAsync(() => api.getMoment(matchId, momentId), [matchId, momentId]);
   const [mode, setMode] = useState<Mode>('side');
   const [added, setAdded] = useState<string[]>([]);
   const clock = useReplayClock(6);
   const toast = useToast();
+  useDocumentTitle(k ? `${k.minute}′ key moment` : 'Key moment');
 
   if (!loading && !k) return <EmptyState icon="compare" title="Moment not found" body="This moment doesn’t exist." action={<ButtonLink to={`/app/matches/${matchId}`} variant="outline">Back to match</ButtonLink>} />;
   const pc = k?.proComparison;
   const drills = DEMO_DRILLS.filter((d) => ['d1', 'd2', 'd4'].includes(d.id));
 
-  const rows = k ? [
-    { l: 'Time on ball', you: `${k.timeOnBallSec}s`, pro: '1.1s', y: k.timeOnBallSec / 3, p: 1.1 / 3, better: 'pro' },
-    { l: 'First touch direction', you: 'Towards presser', pro: 'Away, +3.5 m', y: 0.25, p: 0.9, better: 'pro' },
-    { l: 'Pressers within 4 m', you: `${k.pressers}`, pro: '2', y: k.pressers / 3, p: 2 / 3, better: 'same' },
-    { l: 'Outcome', you: k.outcome === 'lost' ? 'Possession lost' : 'Retained', pro: 'Retained, line broken', y: k.outcome === 'lost' ? 0.1 : 0.8, p: 0.95, better: 'pro' },
+  // Every row comes from this moment and its reference. "better: 'pro'" highlights your value in coral.
+  const rows = k && pc ? [
+    { l: 'Time on ball', you: `${k.timeOnBallSec}s`, pro: `${pc.timeOnBallSec}s`, y: k.timeOnBallSec / 3, p: pc.timeOnBallSec / 3, better: k.timeOnBallSec > pc.timeOnBallSec + 0.2 ? 'pro' : 'same' },
+    { l: 'First touch direction', you: touchLabel(k.firstTouch), pro: touchLabel(pc.firstTouch), y: touchScore(k.firstTouch), p: touchScore(pc.firstTouch), better: touchScore(k.firstTouch) < touchScore(pc.firstTouch) ? 'pro' : 'same' },
+    { l: 'Pressers within 4 m', you: `${k.pressers}`, pro: `${pc.pressers}`, y: k.pressers / 3, p: pc.pressers / 3, better: 'same' },
+    { l: 'Outcome', you: k.outcome === 'lost' ? 'Possession lost' : 'Retained', pro: pc.outcome, y: k.outcome === 'lost' ? 0.1 : 0.8, p: 0.95, better: k.outcome === 'lost' ? 'pro' : 'same' },
   ] : [];
 
   return (
@@ -41,7 +50,7 @@ export default function MomentCompare() {
 
       <div className="page-head stagger" style={{ marginBottom: 0 }}>
         <div style={{ minWidth: 0 }}>
-          <div className="row gap-2 wrap" style={{ marginBottom: 12 }}><Badge tone="coral" dot>{k ? `${k.minute}′ · ${k.outcome}` : '…'}</Badge><PreviewBadge label="Pro comparison preview" /><DemoBadge /></div>
+          <div className="row gap-2 wrap" style={{ marginBottom: 12 }}><Badge tone={k?.outcome === 'retained' ? 'mint' : 'coral'} dot>{k ? `${k.minute}′ · ${k.outcome}` : '…'}</Badge><PreviewBadge label="Pro comparison preview" /><DemoBadge /></div>
           <h1 className="h1" style={{ maxWidth: 760 }}>{k?.title ?? <Skeleton w={420} h={36} />}</h1>
           <p className="muted" style={{ marginTop: 10, maxWidth: 720 }}>{k?.description}</p>
         </div>
@@ -92,8 +101,8 @@ export default function MomentCompare() {
             </Ring>
             <dl className="kv grow">
               <dt>Reference role</dt><dd>{pc?.proRole}</dd>
-              <dt>Pressers</dt><dd>2 vs 2</dd>
-              <dt>Pitch zone</dt><dd>Central third</dd>
+              <dt>Pressers</dt><dd>{k && pc ? `${k.pressers} vs ${pc.pressers}` : '–'}</dd>
+              <dt>Pitch zone</dt><dd>{k?.zone ?? '–'}</dd>
               <dt>Detection confidence</dt><dd>{k ? Math.round(k.confidence * 100) : 0}%</dd>
             </dl>
           </div>

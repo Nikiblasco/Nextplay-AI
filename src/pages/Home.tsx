@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { api } from '@/services';
 import { useAsync } from '@/hooks/useAsync';
 import { Card, CardHead } from '@/components/ui/Card';
@@ -23,11 +24,12 @@ function greeting() {
 }
 
 export default function Home() {
+  useDocumentTitle('Home');
   const player = useAsync(api.getPlayer);
   const matches = useAsync(api.listMatches);
   const week = useAsync(api.getTrainingWeek);
   const metrics = useAsync(api.getMetrics);
-  const moment = useAsync(() => api.getMoment('km-12'));
+  const moment = useAsync(() => api.getMoment('m-0821', 'km-12'));
   const clock = useReplayClock(6);
 
   const retention = metrics.data?.find((m) => m.id === 'retention');

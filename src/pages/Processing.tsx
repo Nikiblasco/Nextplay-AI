@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { api } from '@/services';
 import { useAsync } from '@/hooks/useAsync';
 import { Card, CardHead } from '@/components/ui/Card';
@@ -16,6 +17,7 @@ const ICON: Record<PipelineStage, IconName> = { upload: 'cloud', tag: 'target', 
 export default function Processing() {
   const { matchId = '' } = useParams();
   const match = useAsync(() => api.getMatch(matchId), [matchId]);
+  useDocumentTitle(match.data ? `Processing vs ${match.data.opponent}` : 'Processing');
   const steps = useAsync(() => api.getPipeline(matchId), [matchId]);
   const done = steps.data?.filter((s) => s.state === 'done').length ?? 0;
   const total = steps.data?.length ?? 1;

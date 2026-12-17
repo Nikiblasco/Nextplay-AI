@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Logo, Notice } from '@/components/ui/Misc';
@@ -7,6 +8,7 @@ import { ReplayPitch, useReplayClock } from '@/components/pitch/ReplayPlayer';
 import { DEMO_MOMENTS } from '@/data/demo';
 
 export default function SignIn() {
+  useDocumentTitle('Sign in');
   const [mode, setMode] = useState<'in' | 'up'>('in');
   const [email, setEmail] = useState('');
   const nav = useNavigate();

@@ -14,6 +14,8 @@ import { Pitch, HeatLayer, MarkerLayer } from '@/components/pitch/Pitch';
 import { DetectionPreview } from '@/components/pitch/DetectionPreview';
 import { ReplayControls, ReplayPitch, useReplayClock } from '@/components/pitch/ReplayPlayer';
 import { fmtDate, resultOf } from '@/lib/format';
+import { useToast } from '@/components/ui/Toast';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import type { KeyMoment, TimelineEvent } from '@/types/domain';
 
 type Tab = 'overview' | 'tracking' | 'moments' | 'maps';
@@ -29,12 +31,16 @@ export default function MatchAnalysis() {
   const timeline = useAsync(() => api.getTimeline(matchId), [matchId]);
   const moments = useAsync(() => api.getMoments(matchId), [matchId]);
   const [tab, setTab] = useState<Tab>('overview');
+  const toast = useToast();
+  useDocumentTitle(match.data ? `vs ${match.data.opponent}` : 'Match analysis');
 
   if (!match.loading && !match.data) {
     return <EmptyState icon="matches" title="Match not found" body="This match doesn’t exist or was removed." action={<ButtonLink to="/app/matches" variant="outline">Back to matches</ButtonLink>} />;
   }
   const m = match.data;
   const r = m ? resultOf(m) : 'd';
+  // The header's comparison opens this match's first lost moment (or its first moment if none were lost).
+  const compareTarget = moments.data?.find((k) => k.outcome === 'lost') ?? moments.data?.[0];
 
   return (
     <div className="stack gap-6">
@@ -57,8 +63,10 @@ export default function MatchAnalysis() {
               </div>
             </div>
             <div className="row gap-2 wrap">
-              <ButtonLink to={`/app/matches/${m.id}/moments/km-12`} variant="primary" icon="compare">Pro comparison</ButtonLink>
-              <Button variant="outline" icon="download" disabled title="Available in Phase 2">Export report</Button>
+              {compareTarget
+                ? <ButtonLink to={`/app/matches/${m.id}/moments/${compareTarget.id}`} variant="primary" icon="compare">Pro comparison</ButtonLink>
+                : <Button variant="primary" icon="compare" disabled>Pro comparison</Button>}
+              <Button variant="outline" icon="download" onClick={() => toast({ title: 'Export report (demo)', body: 'PDF reports arrive in Phase 2.', icon: 'clock', tone: 'amber' })}>Export report</Button>
             </div>
           </div>
         ) : <div className="stack gap-3"><Skeleton w={200} h={20} /><Skeleton w="50%" h={56} /><Skeleton w="35%" h={14} /></div>}
@@ -82,8 +90,10 @@ export default function MatchAnalysis() {
 
 function Overview({ stats, timeline, moments, matchId, onTab }: { stats: Awaited<ReturnType<typeof api.getMatchStats>> | null; timeline: TimelineEvent[]; moments: KeyMoment[]; matchId: string; onTab: (t: Tab) => void }) {
   const [active, setActive] = useState<string | null>(null);
+  const phases = useAsync(() => api.getLossPhases(matchId), [matchId]);
   if (!stats) return <div className="stat-grid">{[0, 1, 2, 3].map((i) => <SkeletonCard key={i} lines={1} />)}</div>;
   const ev = timeline.find((e) => e.id === active);
+  const evMoment = ev?.flagged ? moments.find((k) => k.minute === ev.minute) : undefined;
   return (
     <div className="stack gap-5">
       <div className="stat-grid stagger">
@@ -117,7 +127,7 @@ function Overview({ stats, timeline, moments, matchId, onTab }: { stats: Awaited
           {ev ? (
             <div key={ev.id} className="row gap-3 fade-in" style={{ padding: '10px 14px', borderRadius: 12, background: 'var(--surface-2)' }}>
               <span className="mono" style={{ color: EV[ev.kind].color, fontWeight: 600 }}>{ev.minute}′</span><span className="grow">{ev.label}</span>
-              {ev.flagged && <ButtonLink to={`/app/matches/${matchId}/moments/${ev.minute === 12 ? 'km-12' : ev.minute === 34 ? 'km-34' : 'km-63'}`} size="sm" variant="ghost" iconRight="arrowRight">Open</ButtonLink>}
+              {evMoment && <ButtonLink to={`/app/matches/${matchId}/moments/${evMoment.id}`} size="sm" variant="ghost" iconRight="arrowRight">Open</ButtonLink>}
             </div>
           ) : <p className="subtle small">Hover or tap a marker to see the event.</p>}
         </div>
@@ -133,8 +143,12 @@ function Overview({ stats, timeline, moments, matchId, onTab }: { stats: Awaited
         </Card>
         <Card className="span-5">
           <CardHead title="Losses by phase" sub="15-minute windows" right={<DemoBadge label="Demo" />} />
-          <BarChart ariaLabel="Losses under pressure by 15-minute window" highlight={2} color="var(--coral)" data={[{ label: "0'", value: 1 }, { label: "15'", value: 0 }, { label: "30'", value: 2 }, { label: "45'", value: 0 }, { label: "60'", value: 1 }, { label: "75'", value: 0 }]} />
-          <p className="subtle xs" style={{ marginTop: 12 }}>Two of four losses came between 30′ and 45′, when Riverside pressed higher.</p>
+          {phases.data ? (
+            <>
+              <BarChart ariaLabel="Losses under pressure by 15-minute window" highlight={phases.data.highlight} color="var(--coral)" data={phases.data.bins.map((value, i) => ({ label: `${i * 15}'`, value }))} />
+              <p className="subtle xs" style={{ marginTop: 12 }}>{phases.data.note}</p>
+            </>
+          ) : phases.loading ? <Skeleton h={160} /> : <p className="subtle small">No phase data for this match.</p>}
         </Card>
       </div>
     </div>

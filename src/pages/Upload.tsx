@@ -8,6 +8,8 @@ import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Overlay';
 import { Notice } from '@/components/ui/Misc';
 import { uploadFootage } from '@/services';
+import { DEMO_TODAY } from '@/data/demo';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
 type Step = 'file' | 'details' | 'tag' | 'review';
 const STEPS: { id: Step; label: string }[] = [{ id: 'file', label: 'Footage' }, { id: 'details', label: 'Match details' }, { id: 'tag', label: 'Tag yourself' }, { id: 'review', label: 'Review' }];
@@ -16,7 +18,7 @@ const STANDARD: { icon: IconName; title: string; body: string }[] = [
   { icon: 'tripod', title: 'Use a tripod', body: 'Keep the camera still. Handheld footage breaks tracking.' },
   { icon: 'arrowUp', title: 'Film from height', body: 'At least 3 m up: a stand, balcony or pole mount.' },
   { icon: 'fullscreen', title: 'Wide shot, whole pitch', body: 'Don’t zoom or follow the ball. Keep both halves in frame.' },
-  { icon: 'camera', title: '1080p or better', body: 'Landscape, 25–60 fps. Phone cameras are fine.' },
+  { icon: 'camera', title: '1080p recommended', body: '720p works too. Landscape, 25–60 fps. Phone cameras are fine.' },
 ];
 
 const MAX_GB = 4;
@@ -29,9 +31,10 @@ export default function Upload() {
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tag, setTag] = useState<{ x: number; y: number } | null>(null);
-  const [details, setDetails] = useState({ opponent: '', date: new Date().toISOString().slice(0, 10), competition: 'Academy League', shirt: '8', kit: 'Dark' });
+  const [details, setDetails] = useState({ opponent: '', date: DEMO_TODAY, competition: 'Academy League', shirt: '8', kit: 'Dark' });
   const [modal, setModal] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  useDocumentTitle('Upload footage');
 
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 

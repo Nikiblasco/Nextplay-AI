@@ -1,4 +1,5 @@
 import { api } from '@/services';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useAsync } from '@/hooks/useAsync';
 import { Card, CardHead } from '@/components/ui/Card';
 import { DemoBadge, Badge } from '@/components/ui/Badge';
@@ -11,6 +12,7 @@ import { DEMO_TOUCH_HEAT, SITUATIONS } from '@/data/demo';
 import { fmtDate } from '@/lib/format';
 
 export default function Profile() {
+  useDocumentTitle('Profile');
   const { data: p } = useAsync(api.getPlayer);
   const radar = useAsync(api.getProfileRadar);
   const matches = useAsync(api.listMatches);

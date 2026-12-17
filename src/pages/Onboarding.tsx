@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -20,10 +21,11 @@ const FILMING: { icon: IconName; title: string; body: string }[] = [
   { icon: 'tripod', title: 'Tripod, always', body: 'A still camera is the single biggest factor for good tracking.' },
   { icon: 'arrowUp', title: 'Raised, 3 m or more', body: 'Film from a stand, balcony or a telescopic pole.' },
   { icon: 'fullscreen', title: 'Wide, whole pitch', body: 'No zoom, no panning to follow the ball.' },
-  { icon: 'camera', title: '1080p landscape', body: 'Any modern phone works. Keep it charged for 90 minutes.' },
+  { icon: 'camera', title: '1080p recommended', body: '720p works too. Film in landscape: any modern phone works. Keep it charged for 90 minutes.' },
 ];
 
 export default function Onboarding() {
+  useDocumentTitle('Get started');
   const [step, setStep] = useState(0);
   const [role, setRole] = useState('player');
   const [pos, setPos] = useState<Position>('CM');

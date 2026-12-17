@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { api } from '@/services';
 import { useAsync } from '@/hooks/useAsync';
 import { PageHead } from '@/components/shared/PageHead';
@@ -14,6 +15,7 @@ import { fmtDate } from '@/lib/format';
 const COLORS: Record<string, string> = { retention: 'var(--volt)', losses90: 'var(--coral)', release: 'var(--sky)' };
 
 export default function Progress() {
+  useDocumentTitle('Progress');
   const { data } = useAsync(api.getMetrics);
   const [id, setId] = useState('retention');
   const s = data?.find((m) => m.id === id);

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { Link } from 'react-router-dom';
 import { PageHead } from '@/components/shared/PageHead';
 import { Card, CardHead } from '@/components/ui/Card';
@@ -10,6 +11,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { DEMO_PLAYER } from '@/data/demo';
 
 export default function Settings() {
+  useDocumentTitle('Settings');
   const [n, setN] = useState({ ready: true, weekly: true, drills: false, product: false });
   const [units, setUnits] = useState<'metric' | 'imperial'>('metric');
   const [del, setDel] = useState(false);
